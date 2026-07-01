@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Benim Türkçe Radyom</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #121212; color: white; text-align: center; padding: 50px; }
+        .container { max-width: 400px; margin: auto; background: #1e1e1e; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+        select, button { width: 100%; padding: 12px; margin: 10px 0; border-radius: 8px; border: none; font-size: 16px; }
+        select { background: #333; color: white; cursor: pointer; }
+        button { background: #e50914; color: white; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        button:hover { background: #ff1822; }
+        .status { margin-top: 15px; color: #b3b3b3; font-size: 14px; min-height: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>📻 Türkçe Radyo Oynatıcı</h2>
+    <p>Dinlemek istediğiniz kanalı seçin:</p>
+    
+    <select id="stationSelect">
+        <option value="https://karnaval.com">Virgin Radio (Yabancı Hit / Pop)</option>
+        <option value="https://karnaval.com">Joy FM (Yabancı Slow)</option>
+        <option value="https://karnaval.com">Metro FM (Yabancı Pop)</option>
+        <option value="https://karnaval.com">Süper FM (Türkçe Pop)</option>
+        <option value="https://karnaval.com">JoyTürk (Türkçe Slow)</option>
+        <option value="https://karnaval.com">JoyTürk Efsane (90'lar Türkçe Pop)</option>
+        <option value="https://radyoeksen.com">Radyo Eksen (Rock / Alternatif)</option>
+        <option value="http://46.20.7">Pal Nostalji (Eski Türkçe Şarkılar)</option>
+    </select>
+
+    <button id="playBtn">► OYNAT</button>
+    <div class="status" id="statusText">Durduruldu</div>
+</div>
+
+<script>
+    const audio = new Audio();
+    const stationSelect = document.getElementById('stationSelect');
+    const playBtn = document.getElementById('playBtn');
+    const statusText = document.getElementById('statusText');
+
+    let isPlaying = false;
+
+    playBtn.addEventListener('click', () => {
+        if (!isPlaying) {
+            statusText.innerText = 'Bağlanıyor...';
+            audio.src = stationSelect.value;
+            audio.play()
+                .then(() => {
+                    isPlaying = true;
+                    playBtn.innerText = '║ DURDUR';
+                    statusText.innerText = 'Şu an canlı: ' + stationSelect.options[stationSelect.selectedIndex].text;
+                })
+                .catch(err => {
+                    statusText.innerText = 'Hata: Şirket ağınız bu radyonun sunucusunu engellemiş olabilir.';
+                    console.error(err);
+                });
+        } else {
+            audio.pause();
+            audio.src = ""; // Akışı tamamen kesmek için kaynak temizlenir
+            isPlaying = false;
+            playBtn.innerText = '► OYNAT';
+            statusText.innerText = 'Durduruldu';
+        }
+    });
+
+    // Kanal değişirse otomatik olarak yeni kanala geç
+    stationSelect.addEventListener('change', () => {
+        if (isPlaying) {
+            audio.pause();
+            statusText.innerText = 'Yeni kanala bağlanıyor...';
+            audio.src = stationSelect.value;
+            audio.play()
+                .then(() => {
+                    statusText.innerText = 'Şu an canlı: ' + stationSelect.options[stationSelect.selectedIndex].text;
+                })
+                .catch(err => {
+                    statusText.innerText = 'Hata: Kanal yüklenemedi.';
+                });
+        }
+    });
+</script>
+
+</body>
+</html>
